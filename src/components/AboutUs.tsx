@@ -1,26 +1,32 @@
 import React, { useState, useEffect } from "react";
 import { ShieldCheck, Phone, CheckCircle2, ChevronRight, MapPin } from "lucide-react";
 import { BUSINESS_CONFIG } from "../config/business";
+import { OptimizedImage } from "./OptimizedImage";
+import { trackPhoneClick } from "../utils/analytics";
 
-export const AboutUs: React.FC = () => {
+interface AboutUsProps {
+  onNavigate?: (path: string) => void;
+}
+
+export const AboutUs: React.FC<AboutUsProps> = ({ onNavigate }) => {
   const [activeImageIdx, setActiveImageIdx] = useState(0);
 
   const aboutImages = [
     {
       src: "/images/projects/invisible-grill-balcony-01.jpeg",
-      alt: "ANL Safety Nets invisible grill installation on apartment balcony"
+      alt: "ANL Safety Nets invisible grill installation on residential apartment balcony in Tambaram"
     },
     {
       src: "/images/projects/balcony-safety-net-city-view.jpeg",
-      alt: "Balcony safety net installation for Hyderabad apartments"
+      alt: "Balcony safety net installation for apartments in Tambaram, Tamil Nadu"
     },
     {
       src: "/images/projects/invisible-grill-sunset-view.jpeg",
-      alt: "Invisible grill protective barrier installation"
+      alt: "Invisible grill protective barrier installation in suburban residential community"
     },
     {
       src: "/images/projects/highrise-safety-net-protection.jpeg",
-      alt: "Apartment balcony protective netting by ANL Safety Nets"
+      alt: "Apartment balcony protective netting by ANL Safety Nets in Tambaram"
     }
   ];
 
@@ -54,9 +60,11 @@ export const AboutUs: React.FC = () => {
                       idx === activeImageIdx ? "opacity-100 scale-100" : "opacity-0 scale-105"
                     }`}
                   >
-                    <img
+                    <OptimizedImage
                       src={img.src}
                       alt={img.alt}
+                      width={500}
+                      height={440}
                       className="w-full h-full object-cover object-center"
                       loading="lazy"
                     />
@@ -67,7 +75,7 @@ export const AboutUs: React.FC = () => {
                 <div className="absolute bottom-0 inset-x-0 bg-slate-950/80 backdrop-blur-md p-4 text-white flex items-center justify-between border-t border-white/10">
                   <div className="flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-primary shrink-0" />
-                    <span className="text-xs font-semibold">Hyderabad, Telangana</span>
+                    <span className="text-xs font-semibold">{BUSINESS_CONFIG.displayLocation}</span>
                   </div>
                   <div className="flex gap-1.5">
                     {aboutImages.map((_, i) => (
@@ -92,16 +100,16 @@ export const AboutUs: React.FC = () => {
             </div>
 
             <h2 className="text-3xl sm:text-4xl font-display font-extrabold text-slate-900 tracking-tight mb-6">
-              About ANL Safety Nets
+              About ANL Safety Nets – {BUSINESS_CONFIG.displayLocation}
             </h2>
 
-            {/* Preserved Authentic Copy */}
+            {/* Authentic Location Copy */}
             <div className="space-y-4 text-slate-700 text-base sm:text-lg leading-relaxed mb-8">
               <p>
-                ANL Safety Nets provides safety net and balcony protection solutions for residential and commercial requirements in Hyderabad. We help customers explore suitable options for balcony safety, bird protection, and invisible grills based on their space and installation needs. Contact us to discuss your requirements and request a quotation.
+                ANL Safety Nets provides reliable safety net and balcony protection solutions for residential and commercial spaces in {BUSINESS_CONFIG.displayLocation}. We help customers explore practical options for balcony safety nets, pigeon &amp; bird protection nets, children's safety nets, and invisible grills tailored to their space.
               </p>
               <p className="text-sm sm:text-base text-slate-600">
-                Operating across key residential hubs—including Kukatpally, Hyderabad and Tambaram, Tamil Nadu—our team assists homeowners, apartment associations, and property managers in choosing reliable barriers that safeguard families without compromising ventilation or views.
+                Serving {BUSINESS_CONFIG.city}, {BUSINESS_CONFIG.district} District, and nearby suburban neighborhoods—including Selaiyur, Chitlapakkam, Chromepet, Pallavaram, and Perungalathur—our team assists homeowners, apartment associations, and property managers in choosing dependable barriers that preserve ventilation and outdoor views.
               </p>
             </div>
 
@@ -134,16 +142,42 @@ export const AboutUs: React.FC = () => {
               <div className="p-4 rounded-xl bg-white border border-slate-100 shadow-sm flex items-start gap-3">
                 <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-bold text-slate-900 text-sm">Hyderabad Service Coverage</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">Focus areas in Kukatpally, Tambaram, Tamil Nadu, and adjacent localities.</p>
+                  <h3 className="font-bold text-slate-900 text-sm">{BUSINESS_CONFIG.city} &amp; Nearby Coverage</h3>
+                  <p className="text-xs text-slate-500 mt-0.5">Serving Tambaram East &amp; West, {BUSINESS_CONFIG.district} district, and surrounding suburbs.</p>
                 </div>
               </div>
+            </div>
+
+            {/* Nearby Service Area Internal Links */}
+            <div className="mb-8 flex flex-wrap gap-2">
+              {[
+                { label: "Tambaram", slug: "/safety-nets-in-tambaram" },
+                { label: "Selaiyur", slug: "/safety-nets-in-selaiyur" },
+                { label: "Chromepet", slug: "/safety-nets-in-chromepet" },
+                { label: "Pallavaram", slug: "/safety-nets-in-pallavaram" },
+                { label: "Perungalathur", slug: "/safety-nets-in-perungalathur" }
+              ].map((area) => (
+                <a
+                  key={area.slug}
+                  href={area.slug}
+                  onClick={(e) => {
+                    if (onNavigate) {
+                      e.preventDefault();
+                      onNavigate(area.slug);
+                    }
+                  }}
+                  className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200/70 transition-colors"
+                >
+                  Safety Nets in {area.label}
+                </a>
+              ))}
             </div>
 
             {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-4">
               <a
                 href={BUSINESS_CONFIG.callUrl}
+                onClick={() => trackPhoneClick("about_us")}
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-orange-500 hover:from-primary-hover hover:to-orange-600 text-white font-bold text-sm shadow-md transition-all hover:scale-102"
               >
                 <Phone className="h-4 w-4" />

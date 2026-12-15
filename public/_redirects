@@ -1,3 +1,4 @@
-# Netlify SPA Redirects Rule
-# Ensures all route paths fall back to index.html with HTTP 200 OK
-/*    /index.html   200
+# Netlify routing rules
+# Pre-rendered service/location landing pages resolve directly to dist/<slug>/index.html (200 OK).
+# Unmatched URLs return HTTP 404 with our custom 404 page instead of a soft-404.
+/*    /404.html   404

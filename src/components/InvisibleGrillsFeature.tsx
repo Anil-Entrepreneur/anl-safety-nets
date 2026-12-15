@@ -1,8 +1,14 @@
 import React, { useState } from "react";
-import { Eye, ShieldCheck, Check, Sparkles, MessageSquare, Phone } from "lucide-react";
+import { Eye, ShieldCheck, Check, Sparkles, MessageSquare, Phone, ArrowRight } from "lucide-react";
 import { BUSINESS_CONFIG } from "../config/business";
+import { OptimizedImage } from "./OptimizedImage";
+import { trackPhoneClick, trackWhatsAppClick } from "../utils/analytics";
 
-export const InvisibleGrillsFeature: React.FC = () => {
+interface InvisibleGrillsFeatureProps {
+  onNavigate?: (path: string) => void;
+}
+
+export const InvisibleGrillsFeature: React.FC<InvisibleGrillsFeatureProps> = ({ onNavigate }) => {
   const [activeImage, setActiveImage] = useState(0);
 
   const grillImages = [
@@ -38,10 +44,10 @@ export const InvisibleGrillsFeature: React.FC = () => {
             <span>Modern Safety Solution</span>
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-extrabold tracking-tight mb-4">
-            Invisible Grills for Balconies &amp; Windows
+            Invisible Grills in {BUSINESS_CONFIG.city} for Balconies &amp; Windows
           </h2>
           <p className="text-slate-400 text-base sm:text-lg leading-relaxed">
-            Preserve your uninterrupted views while ensuring robust perimeter protection for high-rise apartments and homes in Hyderabad.
+            Preserve your uninterrupted views while ensuring robust perimeter protection for residential apartments and homes in {BUSINESS_CONFIG.displayLocation}.
           </p>
         </div>
 
@@ -52,9 +58,11 @@ export const InvisibleGrillsFeature: React.FC = () => {
           <div className="lg:col-span-7">
             <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-slate-700 shadow-2xl bg-slate-950">
               <div className="relative aspect-[16/10] w-full">
-                <img
+                <OptimizedImage
                   src={grillImages[activeImage].src}
                   alt={`${grillImages[activeImage].title} - ${grillImages[activeImage].caption}`}
+                  width={800}
+                  height={500}
                   loading="lazy"
                   className="w-full h-full object-cover transition-opacity duration-500"
                 />
@@ -81,9 +89,11 @@ export const InvisibleGrillsFeature: React.FC = () => {
                       activeImage === idx ? "border-primary scale-[1.02]" : "border-transparent opacity-60 hover:opacity-100"
                     }`}
                   >
-                    <img
+                    <OptimizedImage
                       src={img.src}
                       alt={`${img.title} - ${img.caption}`}
+                      width={240}
+                      height={150}
                       loading="lazy"
                       className="w-full h-full object-cover"
                     />
@@ -140,10 +150,11 @@ export const InvisibleGrillsFeature: React.FC = () => {
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <a
                 href={BUSINESS_CONFIG.getWhatsAppMessageUrl(
-                  "Hello ANL Safety Nets, I am interested in getting Invisible Grills installed on my balcony in Hyderabad. Please share quotation details."
+                  `Hello ANL Safety Nets, I am interested in getting Invisible Grills installed on my balcony in ${BUSINESS_CONFIG.displayLocation}. Please share quotation details.`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackWhatsAppClick("invisible_grills_feature", "Invisible Grills")}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition-all"
               >
                 <MessageSquare className="h-4 w-4" />
@@ -152,10 +163,25 @@ export const InvisibleGrillsFeature: React.FC = () => {
 
               <a
                 href={BUSINESS_CONFIG.callUrl}
+                onClick={() => trackPhoneClick("invisible_grills_feature")}
                 className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm border border-slate-700 transition-all"
               >
                 <Phone className="h-4 w-4 text-primary" />
                 <span>Call {BUSINESS_CONFIG.displayPhone}</span>
+              </a>
+
+              <a
+                href="/invisible-grills-in-tambaram"
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate("/invisible-grills-in-tambaram");
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-orange-400 hover:text-orange-300 transition-colors"
+              >
+                <span>Invisible Grills Tambaram Guide</span>
+                <ArrowRight className="h-4 w-4" />
               </a>
             </div>
           </div>

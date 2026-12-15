@@ -1,5 +1,5 @@
 /**
- * Verified services offered by ANL Safety Nets in Hyderabad
+ * Services offered by ANL Safety Nets in Tambaram, Tamil Nadu
  */
 
 export interface ServiceItem {
@@ -109,7 +109,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     id: "sports-nets",
     title: "Sports Nets",
     shortDescription: "Heavy-duty impact-resistant sports netting for cricket practice pitches, badminton courts, terrace sports arenas, and football enclosures.",
-    fullDescription: "ANL Safety Nets provides professional-grade sports netting designed to contain high-velocity balls and protect surroundings. Whether you require cricket pitch practice lanes, terrace sports setups, school playground enclosures, or turf arena netting in Hyderabad, our team customizes the cage dimensions, roof netting, and tension wires for reliable containment.",
+    fullDescription: "ANL Safety Nets provides professional-grade sports netting designed to contain high-velocity balls and protect surroundings. Whether you require cricket pitch practice lanes, terrace sports setups, school playground enclosures, or turf arena netting in Tambaram and nearby areas, our team customizes the cage dimensions, roof netting, and tension wires for reliable containment.",
     image: "/images/projects/sports-net-installation.jpeg",
     features: [
       "High-impact UV-stabilized nylon & HDPE netting",
@@ -130,7 +130,7 @@ export const SERVICES_DATA: ServiceItem[] = [
       },
       {
         q: "Can you install sports nets on rooftop terraces or indoor halls?",
-        a: "Yes, we install customized frame supports and tension wire anchorages to suit rooftop terraces, open grounds, or indoor sports academies in Hyderabad."
+        a: "Yes, we install customized frame supports and tension wire anchorages to suit rooftop terraces, open grounds, or indoor sports academies in Tambaram and nearby areas."
       }
     ],
     ctaText: "Inquire Sports Nets"
@@ -171,7 +171,7 @@ export const SERVICES_DATA: ServiceItem[] = [
       "Site-specific measurement and planning",
       "Options for netting, invisible grills, or hybrid setups",
       "Clean aesthetic matching modern building designs",
-      "Free quotation and consultation across Hyderabad"
+      "Free quotation and consultation across Tambaram & nearby areas"
     ],
     varieties: [
       "Curved Balcony Layouts",
@@ -181,7 +181,7 @@ export const SERVICES_DATA: ServiceItem[] = [
     ],
     faqs: [
       {
-        q: "How do I request a site inspection in Kukatpally or Tambaram, Tamil Nadu?",
+        q: "How do I request a site inspection in Tambaram or nearby areas?",
         a: "You can click 'Request a Quote' or reach out via WhatsApp/Phone at 95773 93999 to schedule a convenient inspection."
       }
     ],

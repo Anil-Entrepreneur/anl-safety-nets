@@ -1,21 +1,36 @@
-import React, { useState } from "react";
-import { Phone, Mail, MapPin, MessageSquare, Send, CheckCircle2, AlertCircle } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Phone, Mail, MapPin, MessageSquare, Send, CheckCircle2, AlertCircle, Clock, ExternalLink } from "lucide-react";
 import { BUSINESS_CONFIG } from "../config/business";
+import { trackPhoneClick, trackWhatsAppClick, trackQuoteSubmit } from "../utils/analytics";
 
 interface ContactAndQuoteProps {
   initialService?: string;
+  initialLocality?: string;
 }
 
-export const ContactAndQuote: React.FC<ContactAndQuoteProps> = ({ initialService }) => {
+export const ContactAndQuote: React.FC<ContactAndQuoteProps> = ({
+  initialService,
+  initialLocality
+}) => {
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
     email: "",
     serviceType: initialService || "Balcony Safety Nets",
-    locality: "Kukatpally",
+    locality: (initialLocality || BUSINESS_CONFIG.primaryLocalities[0]) as string,
     dimensions: "",
     notes: ""
   });
+
+  useEffect(() => {
+    if (initialService || initialLocality) {
+      setFormData((prev) => ({
+        ...prev,
+        serviceType: initialService || prev.serviceType,
+        locality: initialLocality || prev.locality
+      }));
+    }
+  }, [initialService, initialLocality]);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -32,17 +47,7 @@ export const ContactAndQuote: React.FC<ContactAndQuoteProps> = ({ initialService
     "Custom Requirement"
   ];
 
-  const localityOptions = [
-    "Kukatpally",
-    "Tambaram, Tamil Nadu",
-    "Miyapur",
-    "Gachibowli",
-    "Madhapur",
-    "Kondapur",
-    "Dilsukhnagar",
-    "Secunderabad",
-    "Other Hyderabad Area"
-  ];
+  const localityOptions = BUSINESS_CONFIG.primaryLocalities;
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
@@ -100,6 +105,9 @@ export const ContactAndQuote: React.FC<ContactAndQuoteProps> = ({ initialService
     });
 
     try {
+      // Track quote request if analytics is configured
+      trackQuoteSubmit(formData.serviceType, formData.locality);
+
       // Record submission and forward user to WhatsApp enquiry
       setLastSubmittedPayload(currentPayload);
       setIsSubmitting(false);
@@ -128,7 +136,7 @@ export const ContactAndQuote: React.FC<ContactAndQuoteProps> = ({ initialService
             Get in Touch with ANL Safety Nets
           </h2>
           <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
-            Ready to secure your balcony or windows? Reach out for a free site inspection and customized quotation across Hyderabad.
+            Ready to secure your balcony or windows? Reach out for a free site inspection and customized quotation in {BUSINESS_CONFIG.displayLocation} and nearby areas.
           </p>
         </div>
 
@@ -141,7 +149,7 @@ export const ContactAndQuote: React.FC<ContactAndQuoteProps> = ({ initialService
                 ANL Safety Nets
               </h3>
               <p className="text-slate-600 text-sm leading-relaxed">
-                Contact us directly via phone, WhatsApp, or email to discuss your safety net or invisible grill installation requirements.
+                Contact us directly via phone, WhatsApp, or email to discuss your safety net or invisible grill installation requirements in {BUSINESS_CONFIG.city}.
               </p>
             </div>
 
@@ -158,12 +166,13 @@ export const ContactAndQuote: React.FC<ContactAndQuoteProps> = ({ initialService
                   </h4>
                   <a
                     href={BUSINESS_CONFIG.callUrl}
+                    onClick={() => trackPhoneClick("contact_section")}
                     className="font-bold text-slate-900 hover:text-primary text-lg block mt-0.5"
                   >
                     {BUSINESS_CONFIG.displayPhone}
                   </a>
                   <span className="text-xs text-slate-500">
-                    Available for enquiries across Hyderabad
+                    Available for enquiries in {BUSINESS_CONFIG.city} &amp; nearby areas
                   </span>
                 </div>
               </div>
@@ -181,6 +190,7 @@ export const ContactAndQuote: React.FC<ContactAndQuoteProps> = ({ initialService
                     href={BUSINESS_CONFIG.whatsappDefaultUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackWhatsAppClick("contact_section")}
                     className="font-bold text-slate-900 hover:text-emerald-700 text-lg block mt-0.5"
                   >
                     {BUSINESS_CONFIG.displayPhone}
@@ -219,16 +229,57 @@ export const ContactAndQuote: React.FC<ContactAndQuoteProps> = ({ initialService
                 </div>
                 <div>
                   <h4 className="text-xs font-bold uppercase text-slate-500 tracking-wider">
-                    Primary Service Areas
+                    Service Location &amp; Google Maps
                   </h4>
                   <p className="font-bold text-slate-900 text-base mt-0.5">
-                    Tambaram, Tamil Nadu.
+                    {BUSINESS_CONFIG.displayLocation}
                   </p>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    Serving residential apartments, gated communities, and individual homes across Tambaram, Tamil Nadu.
+                    Serving residential apartments, gated communities, and individual homes across {BUSINESS_CONFIG.addressLine}.
                   </p>
+                  {BUSINESS_CONFIG.businessHours && (
+                    <p className="text-xs text-slate-600 mt-1.5 flex items-center gap-1.5">
+                      <Clock className="h-3.5 w-3.5 text-blue-600 shrink-0" />
+                      <span>{BUSINESS_CONFIG.businessHours}</span>
+                    </p>
+                  )}
+                  <div className="flex flex-wrap items-center gap-3 mt-2">
+                    <a
+                      href={BUSINESS_CONFIG.googleMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-800 hover:underline"
+                    >
+                      <span>View {BUSINESS_CONFIG.displayLocation} on Google Maps</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                    {BUSINESS_CONFIG.googleBusinessProfileUrl && (
+                      <a
+                        href={BUSINESS_CONFIG.googleBusinessProfileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline"
+                      >
+                        <span>Google Business Profile</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
                 </div>
               </div>
+
+              {/* Optional Google Maps Embed (renders iframe when GOOGLE_MAPS_EMBED_URL is configured) */}
+              {BUSINESS_CONFIG.googleMapsEmbedUrl && (
+                <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-sm aspect-[16/9] bg-slate-100">
+                  <iframe
+                    src={BUSINESS_CONFIG.googleMapsEmbedUrl}
+                    title={`ANL Safety Nets - ${BUSINESS_CONFIG.displayLocation} Map`}
+                    className="w-full h-full border-0"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                </div>
+              )}
             </div>
           </div>
 
@@ -307,7 +358,7 @@ export const ContactAndQuote: React.FC<ContactAndQuoteProps> = ({ initialService
 
                   <div>
                     <label htmlFor="quote-locality" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                      Locality in Hyderabad
+                      Locality in {BUSINESS_CONFIG.city}
                     </label>
                     <select
                       id="quote-locality"
@@ -373,7 +424,7 @@ export const ContactAndQuote: React.FC<ContactAndQuoteProps> = ({ initialService
                     rows={3}
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                    placeholder="e.g. Balcony length 12ft x height 8ft on the 5th floor in Kukatpally."
+                    placeholder="e.g. Balcony length 12ft x height 8ft on the 5th floor in Tambaram."
                     className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 focus:outline-none focus:ring-2 focus:ring-primary text-slate-900 text-sm resize-none"
                   />
                 </div>

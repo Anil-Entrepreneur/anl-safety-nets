@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Eye, X, ZoomIn, Shield, MapPin } from "lucide-react";
 import { REAL_PROJECTS, ProjectItem } from "../config/projects";
 import { BUSINESS_CONFIG } from "../config/business";
+import { OptimizedImage } from "./OptimizedImage";
+import { trackPhoneClick, trackWhatsAppClick } from "../utils/analytics";
 
 export const RecentWorks: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
@@ -32,10 +34,10 @@ export const RecentWorks: React.FC = () => {
             <span>Genuine Installations</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-display font-extrabold text-slate-900 tracking-tight mb-4">
-            Recent Works &amp; Real Projects
+            Safety Net &amp; Invisible Grill Installations
           </h2>
           <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
-            Examine real installations of safety nets and invisible grills completed for residential balconies and apartments across Hyderabad.
+            Explore balcony safety net, bird protection, invisible grill, and sports net solutions designed for residential apartments and homes in {BUSINESS_CONFIG.displayLocation} and nearby areas.
           </p>
         </div>
 
@@ -69,7 +71,7 @@ export const RecentWorks: React.FC = () => {
                 className="relative aspect-[4/3] bg-slate-900 overflow-hidden cursor-pointer"
                 onClick={() => setLightboxProject(project)}
               >
-                <img
+                <OptimizedImage
                   src={project.image}
                   alt={project.alt}
                   width={640}
@@ -108,7 +110,7 @@ export const RecentWorks: React.FC = () => {
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
                   <div className="flex items-center gap-1 text-xs text-slate-500 font-medium">
                     <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
-                    <span>Hyderabad, Telangana</span>
+                    <span>{BUSINESS_CONFIG.displayLocation}</span>
                   </div>
 
                   <a
@@ -117,6 +119,7 @@ export const RecentWorks: React.FC = () => {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackWhatsAppClick("recent_works_card", project.title)}
                     className="text-xs font-bold text-primary hover:text-orange-600 flex items-center gap-1"
                   >
                     <span>Inquire this Setup</span>
@@ -158,9 +161,13 @@ export const RecentWorks: React.FC = () => {
 
             {/* Image container preserving aspect ratio without distortion */}
             <div className="relative max-h-[75vh] flex items-center justify-center bg-black/60 p-2 sm:p-4">
-              <img
+              <OptimizedImage
                 src={lightboxProject.image}
                 alt={lightboxProject.alt}
+                width={900}
+                height={675}
+                loading="eager"
+                pictureClassName="flex items-center justify-center"
                 className="max-h-[70vh] w-auto max-w-full object-contain rounded-lg"
               />
             </div>
@@ -182,16 +189,18 @@ export const RecentWorks: React.FC = () => {
               <div className="flex items-center gap-3 shrink-0">
                 <a
                   href={BUSINESS_CONFIG.getWhatsAppMessageUrl(
-                    `Hello ANL Safety Nets, I saw your ${lightboxProject.title} photograph and would like to request a quote for my apartment in Hyderabad.`
+                    `Hello ANL Safety Nets, I saw your ${lightboxProject.title} photograph and would like to request a quote for my apartment in ${BUSINESS_CONFIG.displayLocation}.`
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackWhatsAppClick("recent_works_lightbox", lightboxProject.title)}
                   className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors"
                 >
                   WhatsApp Enquiry
                 </a>
                 <a
                   href={BUSINESS_CONFIG.callUrl}
+                  onClick={() => trackPhoneClick("recent_works_lightbox")}
                   className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs sm:text-sm font-bold transition-colors"
                 >
                   Call Now

@@ -3,6 +3,8 @@ import { X, Check, Phone, MessageSquare, HelpCircle, ArrowLeft } from "lucide-re
 import { ServiceItem } from "../config/services";
 import { BUSINESS_CONFIG } from "../config/business";
 import { SEO_CONFIG } from "../config/seo";
+import { OptimizedImage } from "./OptimizedImage";
+import { trackPhoneClick, trackWhatsAppClick } from "../utils/analytics";
 
 interface ServiceDetailModalProps {
   service: ServiceItem;
@@ -18,14 +20,14 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
   useEffect(() => {
     document.body.style.overflow = "hidden";
     const previousTitle = document.title;
-    document.title = `${service.title} Installation in Hyderabad | ANL Safety Nets`;
+    document.title = `${service.title} in ${BUSINESS_CONFIG.displayLocation} | ANL Safety Nets`;
 
     const metaDescription = document.querySelector('meta[name="description"]');
     const previousDescription = metaDescription?.getAttribute("content") || "";
     if (metaDescription) {
       metaDescription.setAttribute(
         "content",
-        `${service.shortDescription} Professional installation across Kukatpally, Tambaram, Tamil Nadu, and Hyderabad by ANL Safety Nets.`
+        `${service.shortDescription} Professional installation in ${BUSINESS_CONFIG.displayLocation} and nearby areas by ANL Safety Nets.`
       );
     }
 
@@ -45,7 +47,7 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
   }, [service, onClose]);
 
   const whatsappInquireUrl = BUSINESS_CONFIG.getWhatsAppMessageUrl(
-    `Hello ANL Safety Nets, I would like to inquire about ${service.title} installation for my space in Hyderabad.`
+    `Hello ANL Safety Nets, I would like to inquire about ${service.title} installation for my space in ${BUSINESS_CONFIG.displayLocation}.`
   );
 
   return (
@@ -72,11 +74,12 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
 
         {/* Modal Image Header with explicit width/height */}
         <div className="relative aspect-[16/9] w-full bg-slate-900 overflow-hidden">
-          <img
+          <OptimizedImage
             src={service.image}
-            alt={`${service.title} installation by ANL Safety Nets in Hyderabad`}
+            alt={`${service.title} installation by ANL Safety Nets in ${BUSINESS_CONFIG.displayLocation}`}
             width={672}
             height={378}
+            loading="eager"
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
@@ -137,7 +140,7 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
           {service.varieties && service.varieties.length > 0 && (
             <div>
               <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">
-                Common Application Areas in Hyderabad
+                Common Application Areas in {BUSINESS_CONFIG.city}
               </h3>
               <div className="flex flex-wrap gap-2">
                 {service.varieties.map((v, i) => (
@@ -180,6 +183,7 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
           <div className="flex items-center gap-2">
             <a
               href={BUSINESS_CONFIG.callUrl}
+              onClick={() => trackPhoneClick(`service_modal_${service.id}`)}
               className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs sm:text-sm font-bold hover:bg-orange-50 transition-colors"
             >
               <Phone className="h-4 w-4 text-primary" />
@@ -189,6 +193,7 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
               href={whatsappInquireUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackWhatsAppClick(`service_modal_${service.id}`, service.title)}
               className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors"
             >
               <MessageSquare className="h-4 w-4" />

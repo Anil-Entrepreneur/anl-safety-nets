@@ -1,8 +1,15 @@
 import React, { useState, useEffect } from "react";
-import { ShieldCheck, Phone, MessageSquare, Menu, X } from "lucide-react";
+import { Phone, MessageSquare, Menu, X } from "lucide-react";
 import { BUSINESS_CONFIG } from "../config/business";
+import { OptimizedImage } from "./OptimizedImage";
+import { trackPhoneClick, trackWhatsAppClick } from "../utils/analytics";
 
-export const Navbar: React.FC = () => {
+interface NavbarProps {
+  currentPath?: string;
+  onNavigate?: (path: string, hashId?: string) => void;
+}
+
+export const Navbar: React.FC<NavbarProps> = ({ currentPath = "/", onNavigate }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -14,13 +21,21 @@ export const Navbar: React.FC = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const scrollToSection = (id: string, e?: React.MouseEvent) => {
+  const handleLinkClick = (
+    path: string,
+    hashId: string | undefined,
+    e?: React.MouseEvent
+  ) => {
     if (e) e.preventDefault();
     setMobileMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      const top = element.getBoundingClientRect().top + window.scrollY - 80;
-      window.scrollTo({ top, behavior: "smooth" });
+    if (onNavigate) {
+      onNavigate(path, hashId);
+    } else if (hashId) {
+      const element = document.getElementById(hashId);
+      if (element) {
+        const top = element.getBoundingClientRect().top + window.scrollY - 80;
+        window.scrollTo({ top, behavior: "smooth" });
+      }
     }
   };
 
@@ -35,14 +50,18 @@ export const Navbar: React.FC = () => {
           <div className="flex items-center justify-between">
             {/* Logo */}
             <a
-              href="#home"
-              onClick={(e) => scrollToSection("home", e)}
+              href="/"
+              onClick={(e) => handleLinkClick("/", currentPath === "/" ? "home" : undefined, e)}
               className="flex items-center gap-2.5 group cursor-pointer"
             >
               <div className="h-11 sm:h-12 w-auto rounded-xl bg-white border border-orange-200/80 px-1.5 py-1 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform overflow-hidden">
-                <img
-                  src="/assets/aistudio/ANL_Safety_Nets__Secure_Shelter_Logo__1__6525429b.png"
-                  alt="ANL Safety Nets Logo"
+                <OptimizedImage
+                  src="/images/anl-safety-nets-logo.png"
+                  alt="ANL Safety Nets Logo – Tambaram, Tamil Nadu"
+                  width={150}
+                  height={100}
+                  loading="eager"
+                  pictureClassName="h-full w-auto flex items-center"
                   className="h-full w-auto object-contain"
                 />
               </div>
@@ -56,50 +75,50 @@ export const Navbar: React.FC = () => {
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center space-x-7 font-medium text-slate-700 text-sm">
               <a
-                href="#home"
-                onClick={(e) => scrollToSection("home", e)}
+                href="/"
+                onClick={(e) => handleLinkClick("/", currentPath === "/" ? "home" : undefined, e)}
                 className="hover:text-primary transition-colors cursor-pointer"
               >
                 Home
               </a>
               <a
-                href="#services"
-                onClick={(e) => scrollToSection("services", e)}
+                href="/safety-nets-in-tambaram"
+                onClick={(e) => handleLinkClick("/safety-nets-in-tambaram", undefined, e)}
                 className="hover:text-primary transition-colors cursor-pointer"
               >
                 Services
               </a>
               <a
-                href="#invisible-grills"
-                onClick={(e) => scrollToSection("invisible-grills", e)}
+                href="/invisible-grills-in-tambaram"
+                onClick={(e) => handleLinkClick("/invisible-grills-in-tambaram", undefined, e)}
                 className="hover:text-primary transition-colors cursor-pointer"
               >
                 Invisible Grills
               </a>
               <a
-                href="#recent-works"
-                onClick={(e) => scrollToSection("recent-works", e)}
+                href="/#recent-works"
+                onClick={(e) => handleLinkClick("/", "recent-works", e)}
                 className="hover:text-primary transition-colors cursor-pointer"
               >
                 Recent Works
               </a>
               <a
-                href="#about"
-                onClick={(e) => scrollToSection("about", e)}
+                href="/#about"
+                onClick={(e) => handleLinkClick("/", "about", e)}
                 className="hover:text-primary transition-colors cursor-pointer"
               >
                 About Us
               </a>
               <a
-                href="#why-us"
-                onClick={(e) => scrollToSection("why-us", e)}
+                href="/#why-us"
+                onClick={(e) => handleLinkClick("/", "why-us", e)}
                 className="hover:text-primary transition-colors cursor-pointer"
               >
                 Why Choose Us
               </a>
               <a
                 href="#contact"
-                onClick={(e) => scrollToSection("contact", e)}
+                onClick={(e) => handleLinkClick(currentPath, "contact", e)}
                 className="hover:text-primary transition-colors cursor-pointer"
               >
                 Contact
@@ -112,6 +131,7 @@ export const Navbar: React.FC = () => {
                 href={BUSINESS_CONFIG.whatsappDefaultUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackWhatsAppClick("navbar")}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl border border-emerald-200 transition-colors"
                 aria-label="Chat on WhatsApp"
               >
@@ -121,6 +141,7 @@ export const Navbar: React.FC = () => {
 
               <a
                 href={BUSINESS_CONFIG.callUrl}
+                onClick={() => trackPhoneClick("navbar")}
                 className="inline-flex items-center gap-2 px-4 py-2 text-sm font-bold text-white bg-gradient-to-r from-primary to-orange-500 hover:from-primary-hover hover:to-orange-600 rounded-xl shadow-md shadow-orange-500/25 transition-all hover:scale-102"
                 aria-label={`Call ANL Safety Nets at ${BUSINESS_CONFIG.displayPhone}`}
               >
@@ -133,6 +154,7 @@ export const Navbar: React.FC = () => {
             <div className="flex lg:hidden items-center gap-2">
               <a
                 href={BUSINESS_CONFIG.callUrl}
+                onClick={() => trackPhoneClick("navbar_mobile_icon")}
                 className="p-2 rounded-xl bg-orange-50 text-primary border border-orange-200 sm:hidden"
                 aria-label="Call ANL Safety Nets"
               >
@@ -155,53 +177,61 @@ export const Navbar: React.FC = () => {
         {mobileMenuOpen && (
           <div className="lg:hidden glass border-b border-orange-100 px-4 pt-3 pb-6 mt-3 space-y-3 shadow-xl animate-in slide-in-from-top-2 duration-200">
             <nav className="flex flex-col space-y-2 text-base font-medium text-slate-800">
-              <button
-                onClick={(e) => scrollToSection("home", e)}
+              <a
+                href="/"
+                onClick={(e) => handleLinkClick("/", currentPath === "/" ? "home" : undefined, e)}
                 className="text-left py-2 px-3 rounded-lg hover:bg-orange-50 hover:text-primary transition-colors"
               >
                 Home
-              </button>
-              <button
-                onClick={(e) => scrollToSection("services", e)}
+              </a>
+              <a
+                href="/safety-nets-in-tambaram"
+                onClick={(e) => handleLinkClick("/safety-nets-in-tambaram", undefined, e)}
                 className="text-left py-2 px-3 rounded-lg hover:bg-orange-50 hover:text-primary transition-colors"
               >
-                Services
-              </button>
-              <button
-                onClick={(e) => scrollToSection("invisible-grills", e)}
+                Safety Nets in Tambaram
+              </a>
+              <a
+                href="/invisible-grills-in-tambaram"
+                onClick={(e) => handleLinkClick("/invisible-grills-in-tambaram", undefined, e)}
                 className="text-left py-2 px-3 rounded-lg hover:bg-orange-50 hover:text-primary transition-colors"
               >
                 Invisible Grills
-              </button>
-              <button
-                onClick={(e) => scrollToSection("recent-works", e)}
+              </a>
+              <a
+                href="/#recent-works"
+                onClick={(e) => handleLinkClick("/", "recent-works", e)}
                 className="text-left py-2 px-3 rounded-lg hover:bg-orange-50 hover:text-primary transition-colors"
               >
                 Recent Works
-              </button>
-              <button
-                onClick={(e) => scrollToSection("about", e)}
+              </a>
+              <a
+                href="/#about"
+                onClick={(e) => handleLinkClick("/", "about", e)}
                 className="text-left py-2 px-3 rounded-lg hover:bg-orange-50 hover:text-primary transition-colors"
               >
                 About Us
-              </button>
-              <button
-                onClick={(e) => scrollToSection("why-us", e)}
+              </a>
+              <a
+                href="/#why-us"
+                onClick={(e) => handleLinkClick("/", "why-us", e)}
                 className="text-left py-2 px-3 rounded-lg hover:bg-orange-50 hover:text-primary transition-colors"
               >
                 Why Choose Us
-              </button>
-              <button
-                onClick={(e) => scrollToSection("contact", e)}
+              </a>
+              <a
+                href="#contact"
+                onClick={(e) => handleLinkClick(currentPath, "contact", e)}
                 className="text-left py-2 px-3 rounded-lg hover:bg-orange-50 hover:text-primary transition-colors"
               >
                 Contact &amp; Quote
-              </button>
+              </a>
             </nav>
 
             <div className="pt-3 border-t border-slate-200/60 flex flex-col gap-2">
               <a
                 href={BUSINESS_CONFIG.callUrl}
+                onClick={() => trackPhoneClick("navbar_mobile_menu")}
                 className="w-full flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-primary to-orange-500 text-white font-bold rounded-xl shadow-md text-sm"
               >
                 <Phone className="h-4 w-4" />
@@ -211,6 +241,7 @@ export const Navbar: React.FC = () => {
                 href={BUSINESS_CONFIG.whatsappDefaultUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackWhatsAppClick("navbar_mobile_menu")}
                 className="w-full flex items-center justify-center gap-2 py-2.5 bg-emerald-500 text-white font-bold rounded-xl shadow-sm text-sm hover:bg-emerald-600 transition-colors"
               >
                 <MessageSquare className="h-4 w-4" />

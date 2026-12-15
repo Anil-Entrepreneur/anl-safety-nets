@@ -1,6 +1,7 @@
 import React from "react";
 import { LayoutGrid, Sparkles, PhoneCall, MapPin } from "lucide-react";
 import { BUSINESS_CONFIG } from "../config/business";
+import { trackPhoneClick } from "../utils/analytics";
 
 export const WhyChooseUs: React.FC = () => {
   const benefits = [
@@ -21,8 +22,8 @@ export const WhyChooseUs: React.FC = () => {
     },
     {
       icon: <MapPin className="h-8 w-8 text-primary" />,
-      title: "Dedicated Hyderabad Service",
-      description: "Active local service coverage across Kukatpally, Tambaram, Tamil Nadu, and residential communities throughout Hyderabad, Telangana."
+      title: `Dedicated ${BUSINESS_CONFIG.city} Service`,
+      description: `Active local service coverage across ${BUSINESS_CONFIG.city}, ${BUSINESS_CONFIG.district} District, and surrounding ${BUSINESS_CONFIG.state} residential communities.`
     }
   ];
 
@@ -70,12 +71,13 @@ export const WhyChooseUs: React.FC = () => {
               Need assistance measuring your balcony or windows?
             </h3>
             <p className="text-orange-100 text-sm sm:text-base max-w-xl">
-              Contact ANL Safety Nets at {BUSINESS_CONFIG.displayPhone} to schedule a measurement visit in Kukatpally, Tambaram, Tamil Nadu, or Hyderabad.
+              Contact ANL Safety Nets at {BUSINESS_CONFIG.displayPhone} to schedule a measurement visit in {BUSINESS_CONFIG.displayLocation} and nearby areas.
             </p>
           </div>
 
           <a
             href={BUSINESS_CONFIG.callUrl}
+            onClick={() => trackPhoneClick("why_choose_us_banner")}
             className="shrink-0 px-6 py-3.5 bg-white text-slate-900 hover:bg-orange-50 rounded-xl font-bold text-sm shadow-md transition-all hover:scale-105"
           >
             Call {BUSINESS_CONFIG.displayPhone}

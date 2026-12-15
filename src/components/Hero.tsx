@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import { Phone, MessageSquare, FileText, ChevronLeft, ChevronRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { BUSINESS_CONFIG } from "../config/business";
 import { HERO_CAROUSEL_IMAGES } from "../config/projects";
+import { OptimizedImage } from "./OptimizedImage";
+import { trackPhoneClick, trackWhatsAppClick } from "../utils/analytics";
 
 export const Hero: React.FC = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -49,12 +51,12 @@ export const Hero: React.FC = () => {
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-orange-500 to-amber-500">
                 Safety Nets and Invisible Grills
               </span>{" "}
-              in Tamil Nadu, Hyderabad &amp; Andhra Pradesh
+              in {BUSINESS_CONFIG.displayLocation}
             </h1>
 
             {/* Supporting Text */}
             <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8 font-normal">
-              Explore practical safety net and invisible grill solutions for balconies, windows, and residential spaces. ANL Safety Nets helps customers in Hyderabad find suitable protection options for their requirements.
+              Providing reliable safety net installation and invisible grills in {BUSINESS_CONFIG.displayLocation} and nearby areas. Explore tailored protection solutions for balconies, windows, pigeon deterrence, children's safety, and residential spaces.
             </p>
 
             {/* Action Buttons */}
@@ -69,6 +71,7 @@ export const Hero: React.FC = () => {
 
               <a
                 href={BUSINESS_CONFIG.callUrl}
+                onClick={() => trackPhoneClick("hero")}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 text-base font-bold text-slate-800 bg-white hover:bg-orange-50/80 border border-slate-200 hover:border-orange-200 rounded-xl shadow-sm transition-all hover:scale-102"
               >
                 <Phone className="h-5 w-5 text-primary" />
@@ -79,6 +82,7 @@ export const Hero: React.FC = () => {
                 href={BUSINESS_CONFIG.whatsappDefaultUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackWhatsAppClick("hero")}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 text-base font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl transition-all"
               >
                 <MessageSquare className="h-5 w-5 text-emerald-600" />
@@ -119,7 +123,7 @@ export const Hero: React.FC = () => {
                       index === currentSlide ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
                     }`}
                   >
-                    <img
+                    <OptimizedImage
                       src={item.image}
                       alt={item.caption}
                       width={500}

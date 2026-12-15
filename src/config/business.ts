@@ -1,36 +1,45 @@
 /**
  * Central business configuration for ANL Safety Nets
- * Used across components, contact handlers, metadata, and structured data
+ * Consumes centralized fields from businessProfile.ts and location.ts
  */
 
-import { SEO_CONFIG } from "./seo";
+import { BUSINESS_PROFILE } from "./businessProfile";
+import { LOCATION_CONFIG } from "./location";
 
 export const BUSINESS_CONFIG = {
-  name: "ANL Safety Nets",
-  shortName: "ANL Safety Nets",
-  tagline: "Safety Nets and Invisible Grills in Hyderabad",
-  siteUrl: SEO_CONFIG.productionDomain,
-  
+  name: BUSINESS_PROFILE.businessName,
+  shortName: BUSINESS_PROFILE.businessName,
+  tagline: `Safety Nets and Invisible Grills in ${LOCATION_CONFIG.displayLocation}`,
+  siteUrl: BUSINESS_PROFILE.productionDomain,
+
   // Contact details
-  phone: "95773 93999",
-  displayPhone: "+91 95773 93999",
-  internationalPhone: "+919577393999",
-  whatsappNumber: "95773 93999",
-  whatsappInternational: "+919577393999",
-  email: "harigosala2013@gmail.com",
-  
+  phone: BUSINESS_PROFILE.phoneRaw,
+  displayPhone: BUSINESS_PROFILE.phone,
+  internationalPhone: BUSINESS_PROFILE.phoneUri,
+  whatsappNumber: BUSINESS_PROFILE.whatsappNumber,
+  whatsappInternational: BUSINESS_PROFILE.phoneUri,
+  email: BUSINESS_PROFILE.email,
+
   // Location & Service Area
-  city: "Hyderabad",
-  state: "Telangana",
-  country: "India",
-  primaryLocalities: ["Kukatpally", "Tambaram, Tamil Nadu"],
-  serviceAreasDescription: "Kukatpally, Tambaram, Tamil Nadu, and across Hyderabad, Telangana, India",
-  
+  city: LOCATION_CONFIG.city,
+  state: LOCATION_CONFIG.state,
+  district: LOCATION_CONFIG.district,
+  country: LOCATION_CONFIG.country,
+  displayLocation: LOCATION_CONFIG.displayLocation,
+  addressLine: LOCATION_CONFIG.addressLine,
+  hasVerifiedStreetAddress: Boolean(BUSINESS_PROFILE.businessAddress),
+  googleMapsUrl: BUSINESS_PROFILE.googleMapsUrl,
+  googleMapsEmbedUrl: BUSINESS_PROFILE.googleMapsEmbedUrl,
+  googleBusinessProfileUrl: BUSINESS_PROFILE.googleBusinessProfileUrl,
+  businessHours: BUSINESS_PROFILE.businessHours,
+  primaryLocalities: LOCATION_CONFIG.primaryLocalities,
+  serviceAreasDescription: LOCATION_CONFIG.serviceAreasSummary,
+
   // Direct Action URLs
-  callUrl: "tel:+919577393999",
-  emailUrl: "mailto:harigosala2013@gmail.com?subject=Installation%20Enquiry%20-%20ANL%20Safety%20Nets",
+  callUrl: `tel:${BUSINESS_PROFILE.phoneUri}`,
+  emailUrl: `mailto:${BUSINESS_PROFILE.email}?subject=Installation%20Enquiry%20-%20ANL%20Safety%20Nets%20Tambaram`,
   whatsappDefaultUrl: `https://wa.me/919577393999?text=${encodeURIComponent(
-    "Hello ANL Safety Nets, I am interested in your safety net or invisible grill installation services in Hyderabad. Please share the details and quotation."
+    `Hello ANL Safety Nets, I am interested in your safety net or invisible grill installation services in ${LOCATION_CONFIG.displayLocation}. Please share the details and quotation.`
   )}`,
   getWhatsAppMessageUrl: (message: string) =>
     `https://wa.me/919577393999?text=${encodeURIComponent(message)}`,
@@ -42,16 +51,17 @@ export const BUSINESS_CONFIG = {
     locality?: string;
     message?: string;
   }) => {
-    const text = `*New Quote Request - ANL Safety Nets*%0a%0a` +
+    const text =
+      `*New Quote Request - ANL Safety Nets (${LOCATION_CONFIG.city})*%0a%0a` +
       `*Name:* ${encodeURIComponent(details.name)}%0a` +
       `*Phone:* ${encodeURIComponent(details.phone)}%0a` +
       `*Service Required:* ${encodeURIComponent(details.serviceType)}%0a` +
-      `*Locality / Area:* ${encodeURIComponent(details.locality || "Hyderabad")}%0a` +
+      `*Locality / Area:* ${encodeURIComponent(details.locality || LOCATION_CONFIG.displayLocation)}%0a` +
       (details.email ? `*Email:* ${encodeURIComponent(details.email)}%0a` : "") +
       (details.message ? `*Notes:* ${encodeURIComponent(details.message)}` : "");
     return `https://wa.me/919577393999?text=${text}`;
   },
-  
+
   // Key categories
   categories: [
     "Balcony Safety Nets",
