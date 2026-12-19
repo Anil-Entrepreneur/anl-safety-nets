@@ -57,7 +57,7 @@ export const GOOGLE_MAPS_EMBED_URL: string = ""; // Paste Google Maps iframe emb
  */
 export const GOOGLE_VERIFICATION_CODE: string = ""; // Paste GSC HTML meta verification content value
 export const GA4_MEASUREMENT_ID: string = ""; // Example: "G-XXXXXXXXXX"
-export const GTM_CONTAINER_ID: string = ""; // Example: "GTM-XXXXXXX"
+export const GTM_CONTAINER_ID: string = ""; // Already installed manually in index.html (GTM-TVHVPLTZ); keep empty to avoid duplicate tags
 
 /**
  * Verified Nearby Service Areas

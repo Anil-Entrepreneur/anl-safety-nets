@@ -49,16 +49,21 @@ export function initAnalyticsAndVerification(): void {
     document.head.appendChild(script);
   }
 
-  // Initialize Google Tag Manager only if GTM_CONTAINER_ID is configured
+  // Initialize Google Tag Manager only if GTM_CONTAINER_ID is configured and not already in <head>
   if (GTM_CONTAINER_ID && /^GTM-[A-Z0-9]+$/i.test(GTM_CONTAINER_ID.trim())) {
     const gtmId = GTM_CONTAINER_ID.trim();
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+    const alreadyLoaded = Boolean(
+      document.querySelector(`script[src*="googletagmanager.com/gtm.js?id=${gtmId}"]`)
+    );
+    if (!alreadyLoaded) {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
 
-    const gtmScript = document.createElement("script");
-    gtmScript.async = true;
-    gtmScript.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`;
-    document.head.appendChild(gtmScript);
+      const gtmScript = document.createElement("script");
+      gtmScript.async = true;
+      gtmScript.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`;
+      document.head.appendChild(gtmScript);
+    }
   }
 }
 
